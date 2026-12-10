@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import type { Recipe } from "../api/recipes"
+import { isScalable } from "../servings/isScalable"
 import { ServingsControl } from "./ServingsControl"
 
 function formatMinutes(minutes: number): string {
@@ -17,7 +18,7 @@ interface RecipeMetaProps {
 
 export function RecipeMeta({ recipe, servings, onServingsChange }: RecipeMetaProps) {
   const items: [string, ReactNode][] = []
-  if (recipe.number_of_people != null && recipe.number_of_people >= 1) {
+  if (isScalable(recipe)) {
     items.push(["Serves", <ServingsControl servings={servings} onChange={onServingsChange} />])
   }
   if (recipe.preparation_time != null) {

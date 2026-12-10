@@ -1,5 +1,6 @@
 import { useState } from "react"
 import type { Recipe } from "../api/recipes"
+import { isScalable } from "../servings/isScalable"
 import { scaleQuantity } from "../servings/scaleQuantity"
 import { RecipeMeta } from "./RecipeMeta"
 
@@ -8,7 +9,7 @@ interface RecipeDetailProps {
 }
 
 function quantityForServings(recipe: Recipe, quantity: number | null, servings: number) {
-  if (recipe.number_of_people == null || recipe.number_of_people < 1) return quantity
+  if (!isScalable(recipe)) return quantity
   return scaleQuantity(quantity, recipe.number_of_people, servings)
 }
 
