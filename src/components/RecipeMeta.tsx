@@ -1,4 +1,6 @@
+import type { ReactNode } from "react"
 import type { Recipe } from "../api/recipes"
+import { ServingsControl } from "./ServingsControl"
 
 function formatMinutes(minutes: number): string {
   const hours = Math.floor(minutes / 60)
@@ -9,12 +11,14 @@ function formatMinutes(minutes: number): string {
 
 interface RecipeMetaProps {
   recipe: Recipe
+  servings: number
+  onServingsChange: (servings: number) => void
 }
 
-export function RecipeMeta({ recipe }: RecipeMetaProps) {
-  const items: [string, string][] = []
-  if (recipe.number_of_people != null) {
-    items.push(["Serves", String(recipe.number_of_people)])
+export function RecipeMeta({ recipe, servings, onServingsChange }: RecipeMetaProps) {
+  const items: [string, ReactNode][] = []
+  if (recipe.number_of_people != null && recipe.number_of_people >= 1) {
+    items.push(["Serves", <ServingsControl servings={servings} onChange={onServingsChange} />])
   }
   if (recipe.preparation_time != null) {
     items.push(["Preparation", formatMinutes(recipe.preparation_time)])
