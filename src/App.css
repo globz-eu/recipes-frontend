@@ -381,3 +381,25 @@
     outline-offset: 2px;
   }
 }
+
+.servings-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input {
+    width: 3.5em;
+    text-align: center;
+  }
+}
