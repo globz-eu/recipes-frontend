@@ -4,5 +4,8 @@ export function scaleQuantity(
   servings: number,
 ): number | null {
   if (quantity === null || servings === recipeServings) return quantity
-  return Number(((quantity * servings) / recipeServings).toFixed(2))
+  const scaled = (quantity * servings) / recipeServings
+  const roundedToHundredths = Number(scaled.toFixed(2))
+  if (roundedToHundredths === 0) return Number(scaled.toPrecision(2))
+  return roundedToHundredths
 }

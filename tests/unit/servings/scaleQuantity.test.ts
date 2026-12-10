@@ -11,6 +11,11 @@ describe("scaleQuantity", () => {
     expect(scaleQuantity(200, 3, 1)).toBe(66.67)
   })
 
+  it("keeps a small quantity non-zero", () => {
+    expect(scaleQuantity(0.01, 8, 1)).toBe(0.0013)
+    expect(scaleQuantity(0.004, 4, 1)).toBe(0.001)
+  })
+
   it("drops trailing zeros", () => {
     expect(scaleQuantity(700, 4, 2)).toBe(350)
   })
