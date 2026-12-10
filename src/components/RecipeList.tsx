@@ -58,7 +58,7 @@ export function RecipeList({ locale }: { locale: LocaleCode }) {
 
   const selected = recipes.find((recipe) => recipeHash(recipe) === selectedHash)
   if (selected) {
-    return <RecipeDetail recipe={selected} />
+    return <RecipeDetail key={selected.id} recipe={selected} />
   }
 
   if (recipes.length === 0) {

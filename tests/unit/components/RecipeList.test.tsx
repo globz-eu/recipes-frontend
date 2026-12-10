@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { Recipe } from "../../../src/api/recipes"
 import { RecipeList } from "../../../src/components/RecipeList"
@@ -128,6 +128,24 @@ describe("RecipeList selection", () => {
       window.location.hash = ""
     })
     expect(await screen.findByRole("heading", { name: "Recipes" })).toBeInTheDocument()
+  })
+})
+
+describe("RecipeList servings", () => {
+  it("starts another recipe at its own servings", async () => {
+    const first = makeRecipe({ id: 1, slug: "a", title: "A", number_of_people: 4 })
+    const second = makeRecipe({ id: 2, slug: "b", title: "B", number_of_people: 6 })
+    stubRecipes({ en: [first, second] })
+    window.history.pushState(null, "", "/#recipe-en-a")
+    renderWithQuery(<RecipeList locale="en" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: "Increase servings" }))
+    expect(screen.getByRole("spinbutton", { name: "Servings" })).toHaveValue(5)
+
+    act(() => {
+      window.location.hash = "#recipe-en-b"
+    })
+    await waitFor(() => expect(screen.getByRole("spinbutton", { name: "Servings" })).toHaveValue(6))
   })
 })
 

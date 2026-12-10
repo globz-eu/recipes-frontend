@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { RecipeDetail } from "../../../src/components/RecipeDetail"
 import { makeRecipe } from "../support/fixtures"
@@ -49,7 +49,7 @@ describe("RecipeDetail meta", () => {
     const recipe = makeRecipe({ number_of_people: 4, preparation_time: 15, cooking_time: 90 })
     render(<RecipeDetail recipe={recipe} />)
 
-    expect(screen.getByText("Serves").nextSibling).toHaveTextContent("4")
+    expect(screen.getByRole("spinbutton", { name: "Servings" })).toHaveValue(4)
     expect(screen.getByText("Preparation").nextSibling).toHaveTextContent("15 min")
     expect(screen.getByText("Cooking").nextSibling).toHaveTextContent("1 h 30 min")
   })
@@ -82,5 +82,65 @@ describe("RecipeDetail meta durations", () => {
 
     expect(screen.getByText("Preparation").nextSibling).toHaveTextContent(/^45 min$/)
     expect(screen.getByText("Cooking").nextSibling).toHaveTextContent(/^1 h 30 min$/)
+  })
+})
+
+describe("RecipeDetail servings", () => {
+  const ingredients = [
+    { quantity: 250, unit: "g", name: "flour" },
+    { quantity: 2, unit: "", name: "eggs" },
+    { quantity: null, unit: "", name: "salt" },
+  ]
+
+  function listedIngredients() {
+    return screen.getAllByRole("listitem").map((item) => item.textContent)
+  }
+
+  it("keeps quantities exact at the default servings", () => {
+    const precise = [{ quantity: 0.333, unit: "l", name: "milk" }]
+    render(<RecipeDetail recipe={makeRecipe({ number_of_people: 4, ingredients: precise })} />)
+
+    expect(listedIngredients()).toEqual(["0.333 l milk"])
+  })
+
+  it("scales quantities when increasing servings with the button", () => {
+    render(<RecipeDetail recipe={makeRecipe({ number_of_people: 4, ingredients })} />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Increase servings" }))
+
+    expect(listedIngredients()).toEqual(["312.5 g flour", "2.5 eggs", "salt"])
+  })
+
+  it("scales quantities when typing servings", () => {
+    render(<RecipeDetail recipe={makeRecipe({ number_of_people: 4, ingredients })} />)
+
+    const input = screen.getByRole("spinbutton", { name: "Servings" })
+    fireEvent.change(input, { target: { value: "7" } })
+
+    expect(listedIngredients()).toEqual(["437.5 g flour", "3.5 eggs", "salt"])
+  })
+
+  it("leaves the list unchanged for invalid typed input", () => {
+    render(<RecipeDetail recipe={makeRecipe({ number_of_people: 4, ingredients })} />)
+
+    const input = screen.getByRole("spinbutton", { name: "Servings" })
+    fireEvent.change(input, { target: { value: "0" } })
+
+    expect(listedIngredients()).toEqual(["250 g flour", "2 eggs", "salt"])
+    expect(screen.queryByText(/NaN/)).not.toBeInTheDocument()
+  })
+
+  it.each([null, 0])("shows no control for number_of_people %s", (numberOfPeople) => {
+    render(<RecipeDetail recipe={makeRecipe({ number_of_people: numberOfPeople, ingredients })} />)
+
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument()
+    expect(listedIngredients()).toEqual(["250 g flour", "2 eggs", "salt"])
+  })
+
+  it("starts at number_of_people above 99 with quantities as delivered", () => {
+    render(<RecipeDetail recipe={makeRecipe({ number_of_people: 120, ingredients })} />)
+
+    expect(screen.getByRole("spinbutton", { name: "Servings" })).toHaveValue(120)
+    expect(listedIngredients()).toEqual(["250 g flour", "2 eggs", "salt"])
   })
 })
