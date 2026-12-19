@@ -262,6 +262,22 @@
     justify-content: flex-start;
     margin-bottom: 24px;
   }
+  .recipe-main-picture,
+  .recipe-gallery img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .recipe-main-picture {
+    margin-bottom: 16px;
+  }
+  .recipe-gallery figure {
+    margin: 0 0 16px;
+  }
+  .recipe-gallery figcaption {
+    margin-top: 4px;
+    font-size: 14px;
+  }
   h3 {
     color: var(--text-h);
     margin: 24px 0 8px;
