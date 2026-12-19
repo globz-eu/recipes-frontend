@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { RecipeDetail } from "../../../src/components/RecipeDetail"
 import { makeRecipe } from "../support/fixtures"
@@ -183,5 +183,41 @@ describe("RecipeDetail pictures", () => {
     expect(preparation?.nextElementSibling).toBe(
       screen.getByRole("heading", { name: "Gallery" }).closest("section"),
     )
+  })
+})
+
+describe("RecipeDetail steps", () => {
+  const steps = [
+    {
+      text: "<p>Mix <b>well</b>.</p>",
+      pictures: [{ large_url: "/media/images/a.png", alt: "Batter", caption: "Rest it" }],
+    },
+    { text: "<p>Fry.</p>", pictures: [] },
+  ]
+
+  it("renders an ordered list with each step's HTML and then its pictures", () => {
+    render(<RecipeDetail recipe={makeRecipe({ steps })} />)
+
+    expect(screen.getByRole("heading", { name: "Preparation" })).toBeInTheDocument()
+    const items = within(screen.getByRole("list")).getAllByRole("listitem")
+    expect(items).toHaveLength(2)
+    expect(screen.getByText("well").tagName).toBe("B")
+    expect(items[0].querySelector("div + .step-pictures img")).toHaveAttribute("alt", "Batter")
+    expect(items[0]).toHaveTextContent("Rest it")
+    expect(items[1].querySelector("img")).toBeNull()
+  })
+
+  it("shows no Gallery section and ignores the legacy fields", () => {
+    const gallery = [{ large_url: "/media/images/g.png", alt: "Old", caption: "" }]
+    render(<RecipeDetail recipe={makeRecipe({ steps, preparation: "<p>Old</p>", gallery })} />)
+
+    expect(screen.queryByRole("heading", { name: "Gallery" })).not.toBeInTheDocument()
+    expect(screen.queryByText("Old")).not.toBeInTheDocument()
+  })
+
+  it("omits the preparation section for empty steps", () => {
+    render(<RecipeDetail recipe={makeRecipe({ steps: [], preparation: "<p>Old</p>" })} />)
+
+    expect(screen.queryByRole("heading", { name: "Preparation" })).not.toBeInTheDocument()
   })
 })
