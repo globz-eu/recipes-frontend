@@ -38,6 +38,19 @@ export const pancakes: Recipe = {
   preparation_time: 15,
   cooking_time: 20,
   number_of_people: 4,
+  main_picture: {
+    thumbnail_url: "/media/images/pancakes.2d1f.fill-240x180.png",
+    large_url: "/media/images/pancakes.2d1f.max-1440x1440.png",
+    alt: "A stack of pancakes",
+  },
+  gallery: [
+    {
+      large_url: "/media/images/batter.3e2a.max-1440x1440.png",
+      alt: "Batter in a bowl",
+      caption: "Rest the batter",
+    },
+    { large_url: "/media/images/pan.4b3c.max-1440x1440.png", alt: "Pancake in a pan", caption: "" },
+  ],
 }
 
 export const pfannkuchen: Recipe = {
@@ -47,6 +60,9 @@ export const pfannkuchen: Recipe = {
   slug: "pfannkuchen",
   locale: "de",
   translation_key: "pancakes-key",
+  // What the current CMS sends for a recipe without pictures; ratatouille has no keys, like older CMS releases.
+  main_picture: null,
+  gallery: [],
 }
 
 // Only in French, so other languages list it as untranslated.

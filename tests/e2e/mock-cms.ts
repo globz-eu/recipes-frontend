@@ -78,6 +78,12 @@ function isLoginPath(pathname: string) {
   return pathname === "/admin/login/" || /^\/login\/[^/]+\/$/.test(pathname)
 }
 
+// 1x1 transparent PNG, standing in for every rendition the CMS serves under /media/.
+const PIXEL_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==",
+  "base64",
+)
+
 async function routeCmsPaths(page: Page, context: MockContext, apiOrigin: string) {
   const { cms } = context
   const onCms = (pathname: string) => (url: URL) =>
@@ -94,6 +100,10 @@ async function routeCmsPaths(page: Page, context: MockContext, apiOrigin: string
     return fulfillGated(route, context, homePage ? [homePage] : [])
   })
   await page.route(onCms("/api/recipes/"), (route) => fulfillGated(route, context, recipesByLocale))
+  await page.route(
+    (url) => url.pathname.startsWith("/media/"),
+    (route) => route.fulfill({ contentType: "image/png", body: PIXEL_PNG }),
+  )
   await page.route((url) => url.origin === apiOrigin && isLoginPath(url.pathname), loginRoute(cms))
   await page.route(onCms("/admin/logout/"), (route) => {
     cms.session = CmsSession.Anonymous
