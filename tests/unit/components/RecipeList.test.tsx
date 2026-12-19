@@ -164,3 +164,27 @@ describe("RecipeList loading and errors", () => {
     expect(await screen.findByText(/Error loading recipes/)).toBeInTheDocument()
   })
 })
+
+describe("RecipeList thumbnails", () => {
+  it("shows a lazy thumbnail with the API's alt text for a recipe with a main picture", async () => {
+    const main_picture = {
+      thumbnail_url: "/media/images/pancakes.fill-240x180.png",
+      large_url: "/media/images/pancakes.max-1440x1440.png",
+      alt: "A stack of pancakes",
+    }
+    stubRecipes({ en: [makeRecipe({ main_picture })] })
+    renderWithQuery(<RecipeList locale="en" />)
+
+    const image = await screen.findByRole("img", { name: "A stack of pancakes" })
+    expect(image).toHaveAttribute("src", main_picture.thumbnail_url)
+    expect(image).toHaveAttribute("loading", "lazy")
+  })
+
+  it("renders no image for a recipe without a main picture", async () => {
+    stubRecipes({ en: [makeRecipe({ main_picture: null }), makeRecipe({ id: 2, slug: "b" })] })
+    renderWithQuery(<RecipeList locale="en" />)
+
+    await screen.findAllByRole("heading", { level: 3 })
+    expect(screen.queryByRole("img")).not.toBeInTheDocument()
+  })
+})

@@ -212,6 +212,19 @@
     }
   }
 
+  a:has(.recipe-thumbnail) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .recipe-thumbnail {
+    flex: none;
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+  }
+
   h3 {
     margin: 0 0 2px;
     font-size: 18px;
