@@ -11,5 +11,5 @@ paths:
 - **Never read config at build time.** Environment-specific values belong in `config.json` and `AppConfig` in `src/config.ts`, read through `getConfig()` after `loadConfig()` has run.
 - **Treat 401/403 as "not logged in"**, not as an error to retry. `isLoginRequiredError` (`src/api/errors.ts`) decides this; use it in the `retry` rule for any new top-level query that gates the UI.
 - **Selection state lives in the URL hash** (`#recipe-<locale>-<slug>`, read with `useSyncExternalStore`); there is no router. Slugs are only unique per locale, so never identify a recipe by slug alone.
-- **`preparation` is the only rich text field** (Wagtail-rendered HTML); every other field is plain text.
+- **Step `text` is the rich text field** (Wagtail-rendered HTML; the legacy `preparation` is too); every other field is plain text. `steps` wins over `preparation`/`gallery` when present.
 - Components live in `src/components/`.
