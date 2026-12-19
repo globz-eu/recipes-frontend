@@ -72,6 +72,14 @@ export function RecipeList({ locale }: { locale: LocaleCode }) {
         {recipes.map((recipe) => (
           <li key={recipe.id}>
             <a href={recipeHash(recipe)}>
+              {recipe.main_picture && (
+                <img
+                  className="recipe-thumbnail"
+                  src={recipe.main_picture.thumbnail_url}
+                  alt={recipe.main_picture.alt}
+                  loading="lazy"
+                />
+              )}
               <h3>
                 {recipe.title}
                 {recipe.locale !== locale && (

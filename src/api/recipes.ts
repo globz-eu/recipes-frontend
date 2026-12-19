@@ -6,6 +6,18 @@ export interface Ingredient {
   name: string
 }
 
+export interface MainPicture {
+  thumbnail_url: string
+  large_url: string
+  alt: string
+}
+
+export interface GalleryPicture {
+  large_url: string
+  alt: string
+  caption: string
+}
+
 export interface Recipe {
   id: number
   title: string
@@ -19,6 +31,9 @@ export interface Recipe {
   preparation_time: number | null
   cooking_time: number | null
   number_of_people: number | null
+  // Optional because recipes-cms releases before recipe pictures omit them.
+  main_picture?: MainPicture | null
+  gallery?: GalleryPicture[]
 }
 
 export const recipesQueryKey = ["recipes"] as const

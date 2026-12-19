@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { Recipe } from "../api/recipes"
 import { isScalable } from "../servings/isScalable"
 import { scaleQuantity } from "../servings/scaleQuantity"
+import { RecipeGallery } from "./RecipeGallery"
 import { RecipeMeta } from "./RecipeMeta"
 
 interface RecipeDetailProps {
@@ -21,6 +22,14 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
   return (
     <article className="recipe-detail">
       <h2>{recipe.title}</h2>
+      {recipe.main_picture && (
+        <img
+          className="recipe-main-picture"
+          src={recipe.main_picture.large_url}
+          alt={recipe.main_picture.alt}
+          loading="lazy"
+        />
+      )}
       <RecipeMeta recipe={recipe} servings={servings} onServingsChange={setServings} />
       {recipe.ingredients.length > 0 && (
         <section>
@@ -46,6 +55,7 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
           <div dangerouslySetInnerHTML={{ __html: recipe.preparation }} />
         </section>
       )}
+      <RecipeGallery pictures={recipe.gallery ?? []} />
     </article>
   )
 }

@@ -212,6 +212,19 @@
     }
   }
 
+  a:has(.recipe-thumbnail) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .recipe-thumbnail {
+    flex: none;
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+  }
+
   h3 {
     margin: 0 0 2px;
     font-size: 18px;
@@ -248,6 +261,22 @@
   .recipe-meta {
     justify-content: flex-start;
     margin-bottom: 24px;
+  }
+  .recipe-main-picture,
+  .recipe-gallery img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .recipe-main-picture {
+    margin-bottom: 16px;
+  }
+  .recipe-gallery figure {
+    margin: 0 0 16px;
+  }
+  .recipe-gallery figcaption {
+    margin-top: 4px;
+    font-size: 14px;
   }
   h3 {
     color: var(--text-h);

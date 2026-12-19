@@ -144,3 +144,44 @@ describe("RecipeDetail servings", () => {
     expect(listedIngredients()).toEqual(["250 g flour", "2 eggs", "salt"])
   })
 })
+
+describe("RecipeDetail pictures", () => {
+  const main_picture = {
+    thumbnail_url: "/media/images/pancakes.fill-240x180.png",
+    large_url: "/media/images/pancakes.max-1440x1440.png",
+    alt: "A stack of pancakes",
+  }
+
+  it("shows a lazy main picture directly below the title", () => {
+    render(<RecipeDetail recipe={makeRecipe({ main_picture })} />)
+
+    const image = screen.getByRole("img", { name: "A stack of pancakes" })
+    expect(image).toHaveAttribute("src", main_picture.large_url)
+    expect(image).toHaveAttribute("loading", "lazy")
+    expect(screen.getByRole("heading", { level: 2 }).nextElementSibling).toBe(image)
+  })
+
+  it("renders no image or gallery for a null main picture and an empty gallery", () => {
+    render(<RecipeDetail recipe={makeRecipe({ main_picture: null, gallery: [] })} />)
+
+    expect(screen.queryByRole("img")).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Gallery" })).not.toBeInTheDocument()
+  })
+
+  it("renders without errors when the picture keys are missing", () => {
+    render(<RecipeDetail recipe={makeRecipe()} />)
+
+    expect(screen.queryByRole("img")).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Gallery" })).not.toBeInTheDocument()
+  })
+
+  it("shows the gallery after the preparation", () => {
+    const gallery = [{ large_url: "/media/images/a.png", alt: "Step A", caption: "" }]
+    render(<RecipeDetail recipe={makeRecipe({ preparation: "<p>Mix</p>", gallery })} />)
+
+    const preparation = screen.getByRole("heading", { name: "Preparation" }).closest("section")
+    expect(preparation?.nextElementSibling).toBe(
+      screen.getByRole("heading", { name: "Gallery" }).closest("section"),
+    )
+  })
+})
