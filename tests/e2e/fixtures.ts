@@ -17,7 +17,6 @@ export const providers: AuthProvider[] = [
 
 const recipeDefaults = {
   ingredients: [],
-  preparation: "",
   preparation_time: null,
   cooking_time: null,
   number_of_people: null,
@@ -34,7 +33,6 @@ export const pancakes: Recipe = {
     { quantity: 250, unit: "g", name: "flour" },
     { quantity: 2, unit: "", name: "eggs" },
   ],
-  preparation: "<p>Whisk everything and <strong>fry</strong>.</p>",
   preparation_time: 15,
   cooking_time: 20,
   number_of_people: 4,
@@ -43,13 +41,45 @@ export const pancakes: Recipe = {
     large_url: "/media/images/pancakes.2d1f.max-1440x1440.png",
     alt: "A stack of pancakes",
   },
+  steps: [
+    {
+      text: "<p>Whisk everything.</p>",
+      pictures: [
+        {
+          large_url: "/media/images/batter.3e2a.max-1440x1440.png",
+          alt: "Batter in a bowl",
+          caption: "Rest the batter",
+        },
+      ],
+    },
+    {
+      text: "<p>Pour into a pan and <strong>fry</strong>.</p>",
+      pictures: [
+        {
+          large_url: "/media/images/pan.4b3c.max-1440x1440.png",
+          alt: "Pancake in a pan",
+          caption: "",
+        },
+      ],
+    },
+  ],
+}
+
+// The shape recipes-cms releases before preparation steps send.
+export const legacyPancakes: Recipe = {
+  ...recipeDefaults,
+  id: 4,
+  title: "Legacy pancakes",
+  slug: "legacy-pancakes",
+  locale: "en",
+  translation_key: "legacy-pancakes-key",
+  preparation: "<p>Whisk everything and <strong>fry</strong>.</p>",
   gallery: [
     {
       large_url: "/media/images/batter.3e2a.max-1440x1440.png",
       alt: "Batter in a bowl",
       caption: "Rest the batter",
     },
-    { large_url: "/media/images/pan.4b3c.max-1440x1440.png", alt: "Pancake in a pan", caption: "" },
   ],
 }
 
@@ -62,7 +92,7 @@ export const pfannkuchen: Recipe = {
   translation_key: "pancakes-key",
   // What the current CMS sends for a recipe without pictures; ratatouille has no keys, like older CMS releases.
   main_picture: null,
-  gallery: [],
+  steps: [],
 }
 
 // Only in French, so other languages list it as untranslated.
