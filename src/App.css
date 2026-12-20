@@ -263,7 +263,8 @@
     margin-bottom: 24px;
   }
   .recipe-main-picture,
-  .recipe-gallery img {
+  .recipe-gallery img,
+  .step-pictures img {
     display: block;
     max-width: 100%;
     height: auto;
@@ -271,10 +272,15 @@
   .recipe-main-picture {
     margin-bottom: 16px;
   }
-  .recipe-gallery figure {
+  .recipe-gallery figure,
+  .step-pictures figure {
     margin: 0 0 16px;
   }
-  .recipe-gallery figcaption {
+  .preparation-steps > li {
+    margin-bottom: 16px;
+  }
+  .recipe-gallery figcaption,
+  .step-pictures figcaption {
     margin-top: 4px;
     font-size: 14px;
   }

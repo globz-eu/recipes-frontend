@@ -18,6 +18,18 @@ export interface GalleryPicture {
   caption: string
 }
 
+export interface StepPicture {
+  large_url: string
+  alt: string
+  caption: string
+}
+
+export interface Step {
+  // HTML rendered by the backend from the Wagtail rich text editor.
+  text: string
+  pictures: StepPicture[]
+}
+
 export interface Recipe {
   id: number
   title: string
@@ -25,14 +37,15 @@ export interface Recipe {
   locale: string
   translation_key: string
   ingredients: Ingredient[]
-  // HTML rendered by the backend from the Wagtail rich text editor.
-  preparation: string
   // Minutes.
   preparation_time: number | null
   cooking_time: number | null
   number_of_people: number | null
-  // Optional because recipes-cms releases before recipe pictures omit them.
+  // Optional because older recipes-cms releases omit them.
   main_picture?: MainPicture | null
+  steps?: Step[]
+  // Legacy fields of recipes-cms releases before preparation steps; HTML for preparation.
+  preparation?: string
   gallery?: GalleryPicture[]
 }
 

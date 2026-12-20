@@ -16,7 +16,10 @@ test("opens a recipe through the URL hash and goes back to the list", async ({ p
   await page.getByRole("link", { name: "Pancakes" }).click()
   await expect(page).toHaveURL(/#recipe-en-pancakes$/)
   await expect(page.getByRole("heading", { level: 2 })).toHaveText("Pancakes")
-  await expect(page.getByRole("listitem")).toHaveText(["250 g flour", "2 eggs"])
+  await expect(page.locator(".recipe-detail ul").getByRole("listitem")).toHaveText([
+    "250 g flour",
+    "2 eggs",
+  ])
   await expect(page.locator(".recipe-detail strong")).toHaveText("fry")
   await expect(page.getByRole("spinbutton", { name: "Servings" })).toHaveValue("4")
   await page.goBack()
@@ -37,7 +40,7 @@ test("scales ingredients by servings and resets on reopening", async ({ page }) 
   await page.goto("")
   await page.getByRole("link", { name: "Pancakes" }).click()
   const servings = page.getByRole("spinbutton", { name: "Servings" })
-  const ingredients = page.getByRole("listitem")
+  const ingredients = page.locator(".recipe-detail ul").getByRole("listitem")
   await servings.fill("7")
   await expect(ingredients).toHaveText(["437.5 g flour", "3.5 eggs"])
   await servings.fill("0")

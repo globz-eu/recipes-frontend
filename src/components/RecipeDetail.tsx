@@ -1,9 +1,10 @@
 import { useState } from "react"
-import type { Recipe } from "../api/recipes"
+import type { Recipe, Step } from "../api/recipes"
 import { isScalable } from "../servings/isScalable"
 import { scaleQuantity } from "../servings/scaleQuantity"
 import { RecipeGallery } from "./RecipeGallery"
 import { RecipeMeta } from "./RecipeMeta"
+import { StepPictures } from "./StepPictures"
 
 interface RecipeDetailProps {
   recipe: Recipe
@@ -14,8 +15,40 @@ function quantityForServings(recipe: Recipe, quantity: number | null, servings: 
   return scaleQuantity(quantity, recipe.number_of_people, servings)
 }
 
-// preparation is HTML produced by Wagtail's rich text
+// Step text and preparation are HTML produced by Wagtail's rich text
 // editor, which only lets editors enter whitelisted markup.
+function PreparationSteps({ steps }: { steps: Step[] }) {
+  if (steps.length === 0) return null
+
+  return (
+    <section>
+      <h3>Preparation</h3>
+      <ol className="preparation-steps">
+        {steps.map((step, index) => (
+          <li key={index}>
+            <div dangerouslySetInnerHTML={{ __html: step.text }} />
+            <StepPictures pictures={step.pictures} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function LegacyPreparation({ recipe }: { recipe: Recipe }) {
+  return (
+    <>
+      {recipe.preparation && (
+        <section>
+          <h3>Preparation</h3>
+          <div dangerouslySetInnerHTML={{ __html: recipe.preparation }} />
+        </section>
+      )}
+      <RecipeGallery pictures={recipe.gallery ?? []} />
+    </>
+  )
+}
+
 export function RecipeDetail({ recipe }: RecipeDetailProps) {
   const [servings, setServings] = useState(recipe.number_of_people ?? 0)
 
@@ -49,13 +82,11 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
           </ul>
         </section>
       )}
-      {recipe.preparation && (
-        <section>
-          <h3>Preparation</h3>
-          <div dangerouslySetInnerHTML={{ __html: recipe.preparation }} />
-        </section>
+      {recipe.steps === undefined ? (
+        <LegacyPreparation recipe={recipe} />
+      ) : (
+        <PreparationSteps steps={recipe.steps} />
       )}
-      <RecipeGallery pictures={recipe.gallery ?? []} />
     </article>
   )
 }
